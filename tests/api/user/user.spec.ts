@@ -18,290 +18,292 @@ let userClient: UserApiClient;
 const USER_DATA_FILE =
     './test-data/user/userData.json';
 
-test.beforeEach(async () => {
+test.describe('User API', { tag: ['@api', '@user'] }, () => {
+    test.beforeEach(async () => {
 
-    const apiContext =
-        await request.newContext({
+        const apiContext =
+            await request.newContext({
 
-            extraHTTPHeaders: {
+                extraHTTPHeaders: {
 
-                [ConfigManager.apiKeyHeader]:
-                    ConfigManager.apiKeyValue
-            }
+                    [ConfigManager.apiKeyHeader]:
+                        ConfigManager.apiKeyValue
+                }
+            });
+
+        userClient =
+            new UserApiClient(
+                apiContext
+            );
+    });
+
+    /**
+     * USER-01
+     */
+    test(
+        'USER-01 POST /user create user',
+        async () => {
+
+            const data =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-01'
+                );
+
+            const uniqueId =
+                Number(
+                    `${Date.now()}${Math.floor(Math.random() * 1000)}`
+                );
+
+            data.request.id = uniqueId;
+
+            data.request.username =
+                `playwright_${uniqueId}`;
+
+            const response =
+                await userClient.createUser(
+                    data.request
+                );
+
+            expect(
+                response.status()
+            ).toBe(
+                data.expected.statusCode
+            );
         });
 
-    userClient =
-        new UserApiClient(
-            apiContext
-        );
-});
+    /**
+     * USER-02
+     */
+    test(
+        'USER-02 POST /user/createWithList create users in bulk',
+        async () => {
 
-/**
- * USER-01
- */
-test(
-    'USER-01 POST /user create user',
-    async () => {
+            const data =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-02'
+                );
 
-        const data =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-01'
+            const uniqueId = Date.now();
+
+            data.request[0].id = uniqueId;
+            data.request[0].username =
+                `playwright_${uniqueId}_1`;
+
+            data.request[1].id = uniqueId + 1;
+            data.request[1].username =
+                `playwright_${uniqueId}_2`;
+
+            const response =
+                await userClient.createUsersWithList(
+                    data.request
+                );
+
+            expect(
+                response.status()
+            ).toBe(
+                data.expected.statusCode
             );
+        });
 
-        const uniqueId =
-            Number(
-                `${Date.now()}${Math.floor(Math.random() * 1000)}`
-            );
+    /**
+     * USER-03
+     */
+    test(
+        'USER-03 GET /user/{username} get user by username',
+        async () => {
 
-        data.request.id = uniqueId;
+            const createData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-01'
+                );
 
-        data.request.username =
-            `playwright_${uniqueId}`;
+            const uniqueId =
+                Date.now();
 
-        const response =
+            const username =
+                `playwright_${uniqueId}`;
+
+            createData.request.id =
+                uniqueId;
+
+            createData.request.username =
+                username;
+
             await userClient.createUser(
-                data.request
+                createData.request
             );
 
-        expect(
-            response.status()
-        ).toBe(
-            data.expected.statusCode
-        );
-    });
+            const response =
+                await userClient.getUserByName(
+                    username
+                );
 
-/**
- * USER-02
- */
-test(
-    'USER-02 POST /user/createWithList create users in bulk',
-    async () => {
+            expect(
+                response.status()
+            ).toBe(200);
+        });
 
-        const data =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-02'
+    /**
+     * USER-04
+     */
+    test(
+        'USER-04 PUT /user/{username} update user',
+        async () => {
+
+            const createData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-01'
+                );
+
+            const updateData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-04'
+                );
+
+            const uniqueId =
+                Date.now();
+
+            const username =
+                `playwright_${uniqueId}`;
+
+            createData.request.id =
+                uniqueId;
+
+            createData.request.username =
+                username;
+
+            await userClient.createUser(
+                createData.request
             );
 
-        const uniqueId = Date.now();
+            updateData.request.username =
+                username;
 
-        data.request[0].id = uniqueId;
-        data.request[0].username =
-            `playwright_${uniqueId}_1`;
+            const response =
+                await userClient.updateUser(
+                    username,
+                    updateData.request
+                );
 
-        data.request[1].id = uniqueId + 1;
-        data.request[1].username =
-            `playwright_${uniqueId}_2`;
+            expect(
+                response.status()
+            ).toBe(
+                updateData.expected.statusCode
+            );
+        });
 
-        const response =
-            await userClient.createUsersWithList(
-                data.request
+    /**
+     * USER-05
+     */
+    test(
+        'USER-05 DELETE /user/{username} delete user',
+        async () => {
+
+            const createData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-01'
+                );
+
+            const uniqueId =
+                Date.now();
+
+            const username =
+                `playwright_${uniqueId}`;
+
+            createData.request.id =
+                uniqueId;
+
+            createData.request.username =
+                username;
+
+            await userClient.createUser(
+                createData.request
             );
 
-        expect(
-            response.status()
-        ).toBe(
-            data.expected.statusCode
-        );
-    });
+            const response =
+                await userClient.deleteUser(
+                    username
+                );
 
-/**
- * USER-03
- */
-test(
-    'USER-03 GET /user/{username} get user by username',
-    async () => {
+            expect(
+                response.status()
+            ).toBe(200);
+        });
 
-        const createData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-01'
+    /**
+     * USER-06
+     */
+    test(
+        'USER-06 GET /user/login login user',
+        async () => {
+
+            const createData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-01'
+                );
+
+            const loginData =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-06'
+                );
+
+            const uniqueId =
+                Date.now();
+
+            const username =
+                `playwright_${uniqueId}`;
+
+            createData.request.id =
+                uniqueId;
+
+            createData.request.username =
+                username;
+
+            await userClient.createUser(
+                createData.request
             );
 
-        const uniqueId =
-            Date.now();
+            const response =
+                await userClient.loginUser(
+                    username,
+                    loginData.request.password
+                );
 
-        const username =
-            `playwright_${uniqueId}`;
-
-        createData.request.id =
-            uniqueId;
-
-        createData.request.username =
-            username;
-
-        await userClient.createUser(
-            createData.request
-        );
-
-        const response =
-            await userClient.getUserByName(
-                username
+            expect(
+                response.status()
+            ).toBe(
+                loginData.expected.statusCode
             );
+        });
 
-        expect(
-            response.status()
-        ).toBe(200);
-    });
+    /**
+     * USER-07
+     */
+    test(
+        'USER-07 GET /user/logout logout user',
+        async () => {
 
-/**
- * USER-04
- */
-test(
-    'USER-04 PUT /user/{username} update user',
-    async () => {
+            const data =
+                DataHelper.getTestData<any>(
+                    USER_DATA_FILE,
+                    'USER-07'
+                );
 
-        const createData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-01'
+            const response =
+                await userClient.logoutUser();
+
+            expect(
+                response.status()
+            ).toBe(
+                data.expected.statusCode
             );
-
-        const updateData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-04'
-            );
-
-        const uniqueId =
-            Date.now();
-
-        const username =
-            `playwright_${uniqueId}`;
-
-        createData.request.id =
-            uniqueId;
-
-        createData.request.username =
-            username;
-
-        await userClient.createUser(
-            createData.request
-        );
-
-        updateData.request.username =
-            username;
-
-        const response =
-            await userClient.updateUser(
-                username,
-                updateData.request
-            );
-
-        expect(
-            response.status()
-        ).toBe(
-            updateData.expected.statusCode
-        );
-    });
-
-/**
- * USER-05
- */
-test(
-    'USER-05 DELETE /user/{username} delete user',
-    async () => {
-
-        const createData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-01'
-            );
-
-        const uniqueId =
-            Date.now();
-
-        const username =
-            `playwright_${uniqueId}`;
-
-        createData.request.id =
-            uniqueId;
-
-        createData.request.username =
-            username;
-
-        await userClient.createUser(
-            createData.request
-        );
-
-        const response =
-            await userClient.deleteUser(
-                username
-            );
-
-        expect(
-            response.status()
-        ).toBe(200);
-    });
-
-/**
- * USER-06
- */
-test(
-    'USER-06 GET /user/login login user',
-    async () => {
-
-        const createData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-01'
-            );
-
-        const loginData =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-06'
-            );
-
-        const uniqueId =
-            Date.now();
-
-        const username =
-            `playwright_${uniqueId}`;
-
-        createData.request.id =
-            uniqueId;
-
-        createData.request.username =
-            username;
-
-        await userClient.createUser(
-            createData.request
-        );
-
-        const response =
-            await userClient.loginUser(
-                username,
-                loginData.request.password
-            );
-
-        expect(
-            response.status()
-        ).toBe(
-            loginData.expected.statusCode
-        );
-    });
-
-/**
- * USER-07
- */
-test(
-    'USER-07 GET /user/logout logout user',
-    async () => {
-
-        const data =
-            DataHelper.getTestData<any>(
-                USER_DATA_FILE,
-                'USER-07'
-            );
-
-        const response =
-            await userClient.logoutUser();
-
-        expect(
-            response.status()
-        ).toBe(
-            data.expected.statusCode
-        );
-    });
+        });
+});

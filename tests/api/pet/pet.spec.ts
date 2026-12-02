@@ -18,209 +18,211 @@ let petClient: PetApiClient;
 const PET_DATA_FILE =
     './test-data/pet/petData.json';
 
-test.beforeEach(async () => {
+test.describe('Pet API', { tag: ['@api', '@pet'] }, () => {
+    test.beforeEach(async () => {
 
-    const apiContext =
-        await request.newContext({
-            extraHTTPHeaders: {
-                [ConfigManager.apiKeyHeader]:
-                    ConfigManager.apiKeyValue
-            }
-        });
+        const apiContext =
+            await request.newContext({
+                extraHTTPHeaders: {
+                    [ConfigManager.apiKeyHeader]:
+                        ConfigManager.apiKeyValue
+                }
+            });
 
-    petClient =
-        new PetApiClient(apiContext);
-});
+        petClient =
+            new PetApiClient(apiContext);
+    });
 
-test('PET-01 POST /pet add pet', async () => {
+    test('PET-01 POST /pet add pet', async () => {
 
-    const testData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
-        );
+        const testData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
 
-    testData.request.id = Date.now();
+        testData.request.id = Date.now();
 
-    const response =
+        const response =
+            await petClient.addPet(
+                testData.request
+            );
+
+        expect(response.status())
+            .toBe(testData.expected.statusCode);
+    });
+
+    test('PET-02 PUT /pet update pet', async () => {
+
+        const createData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
+
+        const updateData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-02'
+            );
+
+        const petId = Date.now();
+
+        createData.request.id = petId;
+        updateData.request.id = petId;
+
         await petClient.addPet(
-            testData.request
+            createData.request
         );
 
-    expect(response.status())
-        .toBe(testData.expected.statusCode);
-});
+        const response =
+            await petClient.updatePet(
+                updateData.request
+            );
 
-test('PET-02 PUT /pet update pet', async () => {
+        expect(response.status())
+            .toBe(updateData.expected.statusCode);
+    });
 
-    const createData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
+    test('PET-03 GET /pet/findByStatus find pets by status', async () => {
+
+        const data =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-03'
+            );
+
+        const response =
+            await petClient.findPetsByStatus(
+                data.request.status
+            );
+
+        expect(response.status())
+            .toBe(data.expected.statusCode);
+    });
+
+    test('PET-04 GET /pet/findByTags find pets by tags', async () => {
+
+        const data =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-04'
+            );
+
+        const response =
+            await petClient.findPetsByTags(
+                data.request.tag
+            );
+
+        expect(response.status())
+            .toBe(data.expected.statusCode);
+    });
+
+    test('PET-05 GET /pet/{petId} get pet by id', async () => {
+
+        const createData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
+
+        const petId = Date.now();
+
+        createData.request.id = petId;
+
+        await petClient.addPet(
+            createData.request
         );
 
-    const updateData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-02'
+        const response =
+            await petClient.getPetById(
+                petId
+            );
+
+        expect(response.status())
+            .toBe(200);
+    });
+
+    test('PET-06 POST /pet/{petId} update pet with form', async () => {
+
+        const createData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
+
+        const data =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-06'
+            );
+
+        const petId = Date.now();
+
+        createData.request.id = petId;
+
+        await petClient.addPet(
+            createData.request
         );
 
-    const petId = Date.now();
+        const response =
+            await petClient.updatePetWithForm(
+                petId,
+                data.request.name,
+                data.request.status
+            );
 
-    createData.request.id = petId;
-    updateData.request.id = petId;
+        expect(response.ok())
+            .toBeTruthy();
+    });
 
-    await petClient.addPet(
-        createData.request
-    );
+    test('PET-07 DELETE /pet/{petId} delete pet', async () => {
 
-    const response =
-        await petClient.updatePet(
-            updateData.request
+        const createData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
+
+        const petId = Date.now();
+
+        createData.request.id = petId;
+
+        await petClient.addPet(
+            createData.request
         );
 
-    expect(response.status())
-        .toBe(updateData.expected.statusCode);
-});
+        const response =
+            await petClient.deletePet(
+                petId
+            );
 
-test('PET-03 GET /pet/findByStatus find pets by status', async () => {
+        expect(response.ok())
+            .toBeTruthy();
+    });
 
-    const data =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-03'
+    test('PET-08 POST /pet/{petId}/uploadImage upload image', async () => {
+
+        const createData =
+            DataHelper.getTestData<any>(
+                PET_DATA_FILE,
+                'PET-01'
+            );
+
+        const petId = Date.now();
+
+        createData.request.id = petId;
+
+        await petClient.addPet(
+            createData.request
         );
 
-    const response =
-        await petClient.findPetsByStatus(
-            data.request.status
-        );
+        const response =
+            await petClient.uploadImage(
+                petId
+            );
 
-    expect(response.status())
-        .toBe(data.expected.statusCode);
-});
-
-test('PET-04 GET /pet/findByTags find pets by tags', async () => {
-
-    const data =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-04'
-        );
-
-    const response =
-        await petClient.findPetsByTags(
-            data.request.tag
-        );
-
-    expect(response.status())
-        .toBe(data.expected.statusCode);
-});
-
-test('PET-05 GET /pet/{petId} get pet by id', async () => {
-
-    const createData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
-        );
-
-    const petId = Date.now();
-
-    createData.request.id = petId;
-
-    await petClient.addPet(
-        createData.request
-    );
-
-    const response =
-        await petClient.getPetById(
-            petId
-        );
-
-    expect(response.status())
-        .toBe(200);
-});
-
-test('PET-06 POST /pet/{petId} update pet with form', async () => {
-
-    const createData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
-        );
-
-    const data =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-06'
-        );
-
-    const petId = Date.now();
-
-    createData.request.id = petId;
-
-    await petClient.addPet(
-        createData.request
-    );
-
-    const response =
-        await petClient.updatePetWithForm(
-            petId,
-            data.request.name,
-            data.request.status
-        );
-
-    expect(response.ok())
-        .toBeTruthy();
-});
-
-test('PET-07 DELETE /pet/{petId} delete pet', async () => {
-
-    const createData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
-        );
-
-    const petId = Date.now();
-
-    createData.request.id = petId;
-
-    await petClient.addPet(
-        createData.request
-    );
-
-    const response =
-        await petClient.deletePet(
-            petId
-        );
-
-    expect(response.ok())
-        .toBeTruthy();
-});
-
-test('PET-08 POST /pet/{petId}/uploadImage upload image', async () => {
-
-    const createData =
-        DataHelper.getTestData<any>(
-            PET_DATA_FILE,
-            'PET-01'
-        );
-
-    const petId = Date.now();
-
-    createData.request.id = petId;
-
-    await petClient.addPet(
-        createData.request
-    );
-
-    const response =
-        await petClient.uploadImage(
-            petId
-        );
-
-    expect(response.ok())
-        .toBeTruthy();
+        expect(response.ok())
+            .toBeTruthy();
+    });
 });

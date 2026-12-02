@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     parameters {
+        choice(name: 'TEST_TAG', choices: ['@api', '@pet', '@store', '@user', '@ui'], description: 'Playwright test suite tag')
         string(name: 'BASE_URL', defaultValue: 'https://petstore.swagger.io/v2', description: 'Petstore API base URL')
         string(name: 'API_KEY_HEADER', defaultValue: 'api_key', description: 'API key header name')
         string(name: 'API_KEY_VALUE', defaultValue: 'special-key', description: 'Petstore API key value')
@@ -30,6 +31,7 @@ pipeline {
         stage('Install dependencies') {
             steps {
                 bat 'npm ci'
+                bat 'npx playwright install chromium'
             }
         }
 
@@ -39,9 +41,9 @@ pipeline {
             }
         }
 
-        stage('Run Petstore API tests') {
+        stage('Run selected Playwright tests') {
             steps {
-                bat 'npm test'
+                bat 'npx rimraf allure-results playwright-report test-results && npx playwright test --grep "%TEST_TAG%" --retries=0'
             }
         }
 
