@@ -54,14 +54,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'allure-results/**,playwright-report/**,test-results/**', allowEmptyArchive: true
-
-            // Requires the Jenkins Allure plugin.
-            script {
-                if (fileExists('allure-results')) {
-                    allure includeProperties: false, jdk: '', results: [[path: 'allure-results']]
-                }
-            }
+            archiveArtifacts artifacts: 'allure-results/**,allure-report/**,playwright-report/**,test-results/**', allowEmptyArchive: true
         }
     }
 }
