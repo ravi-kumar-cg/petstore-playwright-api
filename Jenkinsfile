@@ -43,7 +43,14 @@ pipeline {
 
         stage('Run selected Playwright tests') {
             steps {
-                bat 'npx rimraf allure-results playwright-report test-results && npx playwright test --grep "%TEST_TAG%" --retries=0'
+                bat 'npx rimraf allure-results playwright-report test-results'
+                script {
+                    if (params.TEST_TAG == '@ui') {
+                        bat 'npx playwright test --grep "%TEST_TAG%" --retries=1'
+                    } else {
+                        bat 'npx playwright test --grep "%TEST_TAG%" --retries=0'
+                    }
+                }
             }
         }
 

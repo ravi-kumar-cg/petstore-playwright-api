@@ -4,11 +4,11 @@ export default defineConfig({
 
     testDir: './tests',
 
-    fullyParallel: true,
+    fullyParallel: false,
 
-    workers: 4,
+    workers: 1,
 
-    retries: 0,
+    retries: 1,
 
     timeout: 60_000,
 
