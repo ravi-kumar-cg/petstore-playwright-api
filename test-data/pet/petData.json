@@ -1,0 +1,105 @@
+{
+  "PET-01": {
+    "request": {
+      "id": 90001,
+      "category": {
+        "id": 1,
+        "name": "dog"
+      },
+      "name": "playwright_pet",
+      "photoUrls": [
+        "https://example.com/dog.jpg"
+      ],
+      "tags": [
+        {
+          "id": 1,
+          "name": "playwright-tag"
+        }
+      ],
+      "status": "available"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-02": {
+    "request": {
+      "id": 90001,
+      "category": {
+        "id": 1,
+        "name": "dog"
+      },
+      "name": "updated_pet",
+      "photoUrls": [],
+      "tags": [
+        {
+          "id": 1,
+          "name": "updated-tag"
+        }
+      ],
+      "status": "sold"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-03": {
+    "request": {
+      "status": "available"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-04": {
+    "request": {
+      "tag": "playwright-tag"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-05": {
+    "request": {
+      "petId": 90001
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-06": {
+    "request": {
+      "petId": 90001,
+      "name": "form-updated-pet",
+      "status": "sold"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "PET-07": {
+    "request": {
+      "petId": 90001
+    },
+    "expected": {
+      "statusCode": 200,
+      "verifyDeleteStatusCode": 404
+    }
+  },
+
+  "PET-08": {
+    "request": {
+      "petId": 90001,
+      "additionalMetadata": "playwright-image"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  }
+}

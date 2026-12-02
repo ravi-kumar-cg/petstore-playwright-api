@@ -1,0 +1,39 @@
+{
+  "STORE-01": {
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "STORE-02": {
+    "request": {
+      "id": 80001,
+      "petId": 90001,
+      "quantity": 1,
+      "status": "placed",
+      "complete": true
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "STORE-03": {
+    "request": {
+      "orderId": 80001
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "STORE-04": {
+    "request": {
+      "orderId": 80001
+    },
+    "expected": {
+      "statusCode": 200,
+      "verifyDeleteStatusCode": 404
+    }
+  }
+}

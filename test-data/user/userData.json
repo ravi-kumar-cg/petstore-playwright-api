@@ -1,0 +1,95 @@
+{
+  "USER-01": {
+    "request": {
+      "id": 70001,
+      "username": "playwright_user",
+      "firstName": "Playwright",
+      "lastName": "User",
+      "email": "playwright@test.com",
+      "password": "password123",
+      "phone": "9999999999",
+      "userStatus": 1
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "USER-02": {
+    "request": [
+      {
+        "id": 70002,
+        "username": "playwright_user_1",
+        "firstName": "User",
+        "lastName": "One",
+        "email": "user1@test.com",
+        "password": "password123",
+        "phone": "1111111111",
+        "userStatus": 1
+      },
+      {
+        "id": 70003,
+        "username": "playwright_user_2",
+        "firstName": "User",
+        "lastName": "Two",
+        "email": "user2@test.com",
+        "password": "password123",
+        "phone": "2222222222",
+        "userStatus": 1
+      }
+    ],
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "USER-03": {
+    "request": {
+      "username": "playwright_user"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "USER-04": {
+    "request": {
+      "username": "playwright_user",
+      "firstName": "Updated",
+      "lastName": "User",
+      "email": "updated@test.com",
+      "password": "password123",
+      "phone": "9999999999",
+      "userStatus": 1
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "USER-05": {
+    "request": {
+      "username": "playwright_user"
+    },
+    "expected": {
+      "statusCode": 200,
+      "verifyDeleteStatusCode": 404
+    }
+  },
+
+  "USER-06": {
+    "request": {
+      "username": "playwright_user",
+      "password": "password123"
+    },
+    "expected": {
+      "statusCode": 200
+    }
+  },
+
+  "USER-07": {
+    "expected": {
+      "statusCode": 200
+    }
+  }
+}

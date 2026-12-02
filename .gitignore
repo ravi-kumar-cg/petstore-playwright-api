@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Playwright and test reports
+playwright-report/
+test-results/
+artifacts/
+
+# Allure
+allure-results/
+allure-report/
+
+# TypeScript and editor files
+*.tsbuildinfo
+.vscode/
+
+# OS files
+Thumbs.db
+.DS_Store
