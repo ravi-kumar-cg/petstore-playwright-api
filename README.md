@@ -1,17 +1,12 @@
 # Swagger Petstore API Automation Framework
 
-A reusable API automation framework built with **Playwright**, **TypeScript**, and **Node.js** for testing the Swagger Petstore v2 API.
+A reusable API and UI automation framework built with **Playwright**, **TypeScript**, and **Node.js**.
 
 ## Features
 
-- 19 automated API test cases covering Pet, Store, and User operations
-- Reusable API client and service classes
-- Typed domain models
-- JSON-based test data
-- Playwright HTML reporting
-- Allure reporting
-- Full TypeScript type checking
-- Configurable API base URL and API key
+- 19 Swagger Petstore API test cases covering Pet, Store, and User operations
+- 14 Automation Exercise QA API test cases
+- 26 Automation Exercise UI test cases
 
 ## Technology Stack
 
@@ -35,10 +30,12 @@ A reusable API automation framework built with **Playwright**, **TypeScript**, a
 │   ├── services/         # Domain-oriented service classes
 │   └── utils/            # Shared utilities
 ├── tests/
-│   └── api/
-│       ├── pet/          # Pet API tests
-│       ├── store/        # Store API tests
-│       └── user/         # User API tests
+│   ├── api/
+│   │   ├── pet/          # Swagger Petstore Pet API tests
+│   │   ├── store/        # Swagger Petstore Store API tests
+│   │   ├── user/         # Swagger Petstore User API tests
+│   │   └── qa-exercise/  # Automation Exercise QA API tests
+│   └── ui/               # Automation Exercise UI tests
 ├── test-data/
 │   ├── pet/              # Pet test data
 │   ├── store/            # Store test data
@@ -97,6 +94,19 @@ Run a specific test area:
 npx playwright test tests/api/pet/pet.spec.ts
 npx playwright test tests/api/store/store.spec.ts
 npx playwright test tests/api/user/user.spec.ts
+npx playwright test tests/api/qa-exercise/qa-exercise.spec.ts --retries=1
+npm run test:ui
+```
+
+Run a suite by Playwright tag:
+
+```powershell
+npx playwright test --grep '@api'
+npx playwright test --grep '@pet'
+npx playwright test --grep '@store'
+npx playwright test --grep '@user'
+npx playwright test --grep '@qa'
+npx playwright test --grep '@ui'
 ```
 
 Run a single test by case ID:
@@ -105,6 +115,8 @@ Run a single test by case ID:
 npx playwright test -g "PET-01"
 npx playwright test -g "STORE-02"
 npx playwright test -g "USER-03"
+npx playwright test -g "QA-API-05"
+npx playwright test -g "UI-08"
 ```
 
 List all discovered tests:
@@ -117,10 +129,12 @@ npm run list-tests
 
 | Area | Test cases | Coverage |
 |---|---:|---|
-| Pet | 8 | Add, update, find, retrieve, form update, delete, and image upload |
-| Store | 4 | Inventory, place order, retrieve order, and delete order |
-| User | 7 | Create, retrieve, update, delete, login, and logout |
-| **Total** | **19** | |
+| Petstore Pet | 8 | Add, update, find, retrieve, form update, delete, and image upload |
+| Petstore Store | 4 | Inventory, place order, retrieve order, and delete order |
+| Petstore User | 7 | Create, retrieve, update, delete, login, and logout |
+| Automation Exercise QA API | 14 | Products, brands, search, login, account create/update/delete/detail |
+| Automation Exercise UI | 26 | Registration, login, cart, checkout, products, subscriptions, and scrolling |
+| **Total** | **59** | |
 
 The complete endpoint-to-test mapping is maintained in [TRACEABILITY.md](TRACEABILITY.md).
 
@@ -132,7 +146,7 @@ Run a clean, single-attempt Allure suite and generate the report:
 npm run test:allure
 ```
 
-This removes previous Allure and Playwright result folders, disables retries, executes all 19 tests once, and generates a fresh Allure report.
+This removes previous Allure and Playwright result folders and executes the suite. `npm test` includes discovered API and UI specifications, so browser installation is required for UI scenarios.
 
 ### Playwright HTML report
 
@@ -209,3 +223,43 @@ Java 17 or newer is required for Allure report generation.
 8. Save and click **Build with Parameters**.
 
 The pipeline runs dependency installation, TypeScript verification, all Playwright API tests, Allure report generation, and archives test artifacts. It accepts `BASE_URL`, `API_KEY_HEADER`, and `API_KEY_VALUE` parameters.
+
+## UI Tests
+
+The UI tests run against `https://automationexercise.com` using Playwright Chromium.
+
+Install Chromium once:
+
+```powershell
+npx playwright install chromium
+```
+
+Run the UI suite:
+
+```powershell
+npm run test:ui
+```
+
+Run the first UI scenario directly:
+
+```powershell
+npx playwright test tests/ui/register-user.spec.ts
+```
+
+The first scenario implements **UI-01: Register User**. It creates a unique account, verifies account creation and login, and deletes the account after verification.
+
+## QA Exercise API Tests
+
+Run the 14 Automation Exercise API cases:
+
+```powershell
+npm run test:qa
+```
+
+Run the file directly:
+
+```powershell
+npx playwright test tests/api/qa-exercise/qa-exercise.spec.ts --retries=1
+```
+
+Jenkins `TEST_TAG` options include `@qa` for this suite.

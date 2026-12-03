@@ -156,3 +156,26 @@ Include relevant failure details, affected test IDs, and known environmental iss
 - Add wait and retry logic only when the API requires it.
 - Verify successful compilation before execution.
 - Keep the framework documentation synchronized with scripts and configuration.
+
+## Current Project Scope
+
+The workspace contains three automation suites:
+
+- Swagger Petstore APIs: 19 tests tagged `@api`, `@pet`, `@store`, or `@user`.
+- Automation Exercise QA APIs: 14 tests tagged `@api` and `@qa`.
+- Automation Exercise UI: 26 tests tagged `@ui`.
+
+Maintain `TRACEABILITY.md`, `README.md`, package scripts, Playwright tags, and Jenkins parameters whenever test cases are added or removed.
+
+Use suite-specific commands:
+
+```powershell
+npm run test:pet
+npm run test:store
+npm run test:user
+npm run test:qa
+npm run test:ui
+npx playwright test --grep '@api'
+npx playwright test --grep '@qa'
+npx playwright test --grep '@ui'
+```

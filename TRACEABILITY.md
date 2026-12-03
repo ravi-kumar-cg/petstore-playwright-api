@@ -1,20 +1,22 @@
-# Swagger Petstore API Traceability Matrix
+# Test Traceability Matrix
 
 ## Project
 
-Playwright + TypeScript API Automation Framework
+Playwright + TypeScript API and UI Automation Framework
 
-## Base URL
+## Swagger Petstore API
+
+### Base URL
 
 https://petstore.swagger.io/v2
 
-## Scope
+### Scope
 
 Pet APIs: 8
 Store APIs: 4
 User APIs: 7
 
-Total Automated Operations: 19
+Petstore Automated Operations: 19
 
 | Case ID | Method | Endpoint | Operation ID | Test File |
 |----------|----------|----------|----------|----------|
@@ -48,3 +50,49 @@ POST /user/createWithArray
 
 Reason:
 Assignment requires exactly 19 automated test cases.
+
+## Automation Exercise QA APIs
+
+### Base URL
+
+https://automationexercise.com/api
+
+### Scope
+
+| Case ID | Method | Endpoint | Expected Response |
+|----------|----------|----------|----------|
+| QA-API-01 | GET | /productsList | 200, products list |
+| QA-API-02 | POST | /productsList | 405, method not supported |
+| QA-API-03 | GET | /brandsList | 200, brands list |
+| QA-API-04 | PUT | /brandsList | 405, method not supported |
+| QA-API-05 | POST | /searchProduct | 200, searched products |
+| QA-API-06 | POST | /searchProduct without parameter | 400, missing parameter |
+| QA-API-07 | POST | /verifyLogin | 200, user exists |
+| QA-API-08 | POST | /verifyLogin without email | 400, missing parameter |
+| QA-API-09 | DELETE | /verifyLogin | 405, method not supported |
+| QA-API-10 | POST | /verifyLogin invalid details | 404, user not found |
+| QA-API-11 | POST | /createAccount | 201, user created |
+| QA-API-12 | DELETE | /deleteAccount | 200, account deleted |
+| QA-API-13 | PUT | /updateAccount | 200, user updated |
+| QA-API-14 | GET | /getUserDetailByEmail | 200, user detail |
+
+Automation Exercise API Automated Operations: 14
+
+Test file: `tests/api/qa-exercise/qa-exercise.spec.ts`
+
+## Automation Exercise UI
+
+Automation Exercise UI Automated Cases: 26
+
+Test file: `tests/ui/automation-exercise.spec.ts`
+
+The UI suite covers registration, login, logout, existing account, contact form, products, search, subscription, cart, checkout, payment, invoice, categories, brands, reviews, recommended products, addresses, and scroll behavior.
+
+## Overall Scope
+
+| Area | Test Cases |
+|---|---:|
+| Swagger Petstore APIs | 19 |
+| Automation Exercise QA APIs | 14 |
+| Automation Exercise UI | 26 |
+| **Total** | **59** |
